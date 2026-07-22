@@ -114,8 +114,12 @@ function searchVideos(category = '') {
   fetch(`${SEARCH_ENDPOINT}?part=snippet&maxResults=15&q=${encodeURIComponent(query)}&type=video&key=${API_KEY}`)
     .then(response => response.json())
     .then(data => {
-      if (data.items.length > 0) {
-        const videoResults = data.items.filter(item => {
+  if (!Array.isArray(data.items)) {
+    throw new Error(data.error?.message || 'Invalid response from YouTube API');
+  }
+
+  if (data.items.length > 0) {
+    const videoResults = data.items.filter(item => {
           return item.id && item.id.videoId && item.id.kind === 'youtube#video';
         });
         
